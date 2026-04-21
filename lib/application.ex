@@ -1,8 +1,16 @@
-defmodule PosSystem do
+defmodule PosSystem.Application do
+  alias PosSystem.Order.Supervisor, as: OrderSupervisor
   use Application
 
   @impl true
   def start(_start_type, _start_args) do
-    # not implemented yet.
+    children = [
+      {Registry, keys: :unique, name: PosSystem.OrderRegistry},
+      {OrderSupervisor, []}
+    ]
+
+    opts = [strategy: :one_for_one, name: PosSystem.RootSupervisor]
+
+    Supervisor.start_link(children, opts)
   end
 end

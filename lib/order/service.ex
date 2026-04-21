@@ -17,11 +17,20 @@ defmodule PosSystem.Order.Service do
     }
   end
 
+  def create_instance_order(order_uid) do
+    DynamicSupervisor.start_child(
+      PosSystem.Order.DynamicSupervisor,
+      {PosSystem.Order.Server, order_uid}
+    )
+
+    IO.puts("Order instance created with UID: #{order_uid}")
+  end
+
   def add_order(order, items, cashier_name) do
     new_data = create_order_data(items, cashier_name)
 
     # Add the new order to the existing list of orders
-    [new_data | order]
+    %{order | data: [new_data | order.data]}
   end
 
   def get_order_by_cashier_name(order, cashier_name) do

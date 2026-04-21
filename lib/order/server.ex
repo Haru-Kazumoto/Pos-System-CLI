@@ -2,28 +2,35 @@ defmodule PosSystem.Order.Server do
   alias PosSystem.Order.Service, as: Service
   use GenServer
 
-  def start_link(_args) do
-    GenServer.start_link(__MODULE__, :ok, name: __MODULE__)
+  defp via(order_uid) do
+    {:via, Registry, {PosSystem.OrderRegistry, order_uid}}
   end
 
-  def add_order(items, cashier_name),
-    do: GenServer.cast(__MODULE__, {:add_order, %{items: items, cashier_name: cashier_name}})
+  def start_link(order_uid) do
+    GenServer.start_link(__MODULE__, order_uid, name: via(order_uid))
+  end
 
-  def get_orders(),
-    do: GenServer.call(__MODULE__, :get_orders)
+  def add_order(order_uid, items, cashier_name),
+    do: GenServer.cast(via(order_uid), {:add_order, %{items: items, cashier_name: cashier_name}})
 
-  def get_orders_by_order_id(order_id),
-    do: GenServer.call(__MODULE__, {:get_orders_by_order_id, order_id})
+  def get_orders(order_uid),
+    do: GenServer.call(via(order_uid), :get_orders)
 
-  def get_orders_by_cashier_name(cashier_name),
-    do: GenServer.call(__MODULE__, {:get_orders_by_cashier_name, cashier_name})
+  def get_orders_by_order_id(order_uid, order_id),
+    do: GenServer.call(via(order_uid), {:get_orders_by_order_id, order_id})
 
-  def mark_done_order(order_id),
-    do: GenServer.cast(__MODULE__, {:mark_done, order_id})
+  def get_orders_by_cashier_name(order_uid, cashier_name),
+    do: GenServer.call(via(order_uid), {:get_orders_by_cashier_name, cashier_name})
+
+  def mark_done_order(order_uid, order_id),
+    do: GenServer.cast(via(order_uid), {:mark_done, order_id})
 
   # Server Callbacks
   @impl true
-  def init(:ok), do: {:ok, []}
+  def init(order_uid) do
+    IO.puts("Order GenServer started")
+    {:ok, %{id: order_uid, data: []}}
+  end
 
   @impl true
   def handle_cast({:add_order, order}, state) do
