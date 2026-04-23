@@ -25,11 +25,22 @@ defmodule PosSystem.Order.Server do
   def mark_done_order(order_uid, order_id),
     do: GenServer.cast(via(order_uid), {:mark_done, order_id})
 
+  # TESTING OF OTP LIFECYCLE PURPOSE
+  def crash_it(order_uid) do
+    GenServer.cast(via(order_uid), :crash)
+  end
+
   # Server Callbacks
   @impl true
   def init(order_uid) do
     IO.puts("Order GenServer started")
     {:ok, %{id: order_uid, data: []}}
+  end
+
+  @impl true
+  def handle_cast(:crash, _state) do
+    IO.puts("Crashing the Order GenServer")
+    raise "Server order is crashing!"
   end
 
   @impl true

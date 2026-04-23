@@ -1,16 +1,24 @@
 defmodule PosSystem.Order.Service do
-  alias PosSystem.Order.Order
+  alias PosSystem.Order.Entity, as: Order
+  alias PosSystem.OrderItems.Entity, as: OrderItems
 
   defp create_order_number() do
     # Generate a random order number
     "ORDER-" <> Enum.join(Enum.take_random(0..9, 8))
   end
 
-  defp create_order_data(items, cashier_name) do
+  defp create_order_data(items, cashier_name) when is_list(items) do
     %Order{
       id: :erlang.unique_integer([:positive]),
       order_number: create_order_number(),
-      items: items,
+      items: Enum.map(items, fn %OrderItems{} = item ->
+        %OrderItems{
+          id: :erlang.unique_integer([:positive]),
+          item_name: item.item_name,
+          quantity: item.quantity,
+          description: item.description
+        }
+      end),
       cashier_name: cashier_name,
       date: Date.utc_today(),
       status: "PENDING"
@@ -22,11 +30,9 @@ defmodule PosSystem.Order.Service do
       PosSystem.Order.DynamicSupervisor,
       {PosSystem.Order.Server, order_uid}
     )
-
-    IO.puts("Order instance created with UID: #{order_uid}")
   end
 
-  def add_order(order, items, cashier_name) do
+  def add_order(order, items, cashier_name) when is_list(items) and items != [] do
     new_data = create_order_data(items, cashier_name)
 
     # Add the new order to the existing list of orders
