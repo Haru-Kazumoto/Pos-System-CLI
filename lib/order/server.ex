@@ -1,5 +1,7 @@
 defmodule PosSystem.Order.Server do
   alias PosSystem.Order.Service, as: Service
+  alias PosSystem.Revenue.Server, as: RevenueServer
+  alias PosSystem.Revenue.Entity, as: Revenue
   use GenServer
 
   defp via(order_uid) do
@@ -46,6 +48,20 @@ defmodule PosSystem.Order.Server do
   @impl true
   def handle_cast({:add_order, order}, state) do
     new_state = Service.add_order(state, order.items, order.cashier_name)
+
+    new_state.data
+    |> List.first()
+    |> case do
+      nil -> nil
+      order ->
+        RevenueServer.add_revenue(%Revenue{
+          amount: order.total_price,
+          order_number: order.order_number,
+          operator_name: order.cashier_name,
+          date: order.date
+        })
+    end
+
     {:noreply, new_state}
   end
 

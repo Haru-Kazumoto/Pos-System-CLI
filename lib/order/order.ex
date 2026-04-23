@@ -16,9 +16,9 @@ defmodule PosSystem.Order do
 
   def get_orders(order_uid) do
     Server.get_orders(order_uid)
-
   end
 
+  @spec get_orders_by_order_id(any(), any()) :: any()
   def get_orders_by_order_id(order_uid, order_id) do
     Server.get_orders_by_order_id(order_uid, order_id)
   end

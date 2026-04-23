@@ -16,11 +16,15 @@ defmodule PosSystem.Order.Service do
           id: :erlang.unique_integer([:positive]),
           item_name: item.item_name,
           quantity: item.quantity,
+          price: item.price,
           description: item.description
         }
       end),
       cashier_name: cashier_name,
       date: Date.utc_today(),
+      total_price: Enum.reduce(items, 0, fn %OrderItems{} = item, acc ->
+        acc + item.quantity * item.price
+      end),
       status: "PENDING"
     }
   end
